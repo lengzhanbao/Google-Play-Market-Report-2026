@@ -2,9 +2,13 @@
 
 **Global Mobile App Market Intelligence Report 2026**
 
-基于 Fliar Research 的 Google Play 公开样本，分析应用供给、安装档位、头部集中度、商业化、用户评价和开发商组合。样本由 Google Play 美国店面采集，包含 **100,013** 款至少进入 1,000 安装档位的应用、**19** 个原始字段和 **48** 个商店品类。快照为 **2026 年 6 月**。
+本报告分析应用供给、安装规模、头部集中度、商业化、用户评价和开发商组合。
 
-[阅读完整 PDF（32 页）](report/2026移动应用市场分析报告.pdf) · [数据来源与下载](data/data_source.md) · [指标字典](data/data_dictionary.md) · [分析代码](analysis/) · [SQL 查询](sql/) · [汇总结果](results/)
+> **数据来源**　Fliar Research（Fliar BI）发布的 *Google Play Apps 2026 (1.1M apps, 1K+ installs)* 公开样本。2026 年 6 月 7–8 日采集自 Google Play 美国店面，包含 **100,013** 款安装档位至少为 1,000 的应用、**19** 个原始字段和 **48** 个品类。分析范围限于该公开样本，规模指标使用安装档位下界。
+>
+> [发布方数据卡](https://huggingface.co/datasets/fliarbi/google-play-apps-2026) · [原始 CSV 下载](https://huggingface.co/datasets/fliarbi/google-play-apps-2026/resolve/main/google_play_apps_2026_sample.csv) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) · [采样说明和 SHA-256](data/data_source.md)
+
+[阅读完整 PDF（32 页）](report/2026移动应用市场分析报告.pdf) · [指标字典](data/data_dictionary.md) · [分析代码](analysis/) · [SQL 查询](sql/) · [汇总结果](results/)
 
 [![市场洞察报告封面](report/cover.png)](report/2026移动应用市场分析报告.pdf)
 
@@ -39,5 +43,3 @@ python run.py --input data/google_play_apps_2026_sample.csv --as-of 2026-06-08
 如需输出到独立目录，追加 `--output output/2026-06`。核验入口为 `results/audit.json`，输出包含原始文件哈希、异常统计和关键分母。四份 SQLite SQL 在单次运行中执行，品类规模、商业化配置计数、应用和开发商集中度等结果与 pandas 独立交叉检查。
 
 五份 Notebook 依次复现全量质检、市场全景、竞争、商业化和开发商组合分析，复用同一数据清洗和口径实现。使用新快照时，传入其参考日和新的输出目录，核对来源与覆盖口径，并检查报告中的解释是否仍适用。
-
-数据归属 [Fliar Research，Google Play Apps 2026](https://huggingface.co/datasets/fliarbi/google-play-apps-2026)，[CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)。
