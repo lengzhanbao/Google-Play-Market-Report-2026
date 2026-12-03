@@ -13,17 +13,17 @@ import pandas as pd
 
 from model import BANDS, MODES
 
-NAVY, TEAL, BLUE, AMBER, SLATE, PALE = "#172842", "#007C74", "#365CA4", "#DD8A3F", "#536680", "#E7EDF4"
-PURPLE = "#7D63A7"
-MODE_COLORS = ["#CBD7E7", "#25877E", "#5882C0", "#194979", "#DA934E", "#B9AEBF"]
+NAVY, TEAL, BLUE, AMBER, SLATE, PALE = "#172D30", "#23746C", "#446787", "#B95C40", "#425B60", "#E4E9E6"
+PURPLE = "#826A94"
+MODE_COLORS = ["#CCD7D4", "#479084", "#76A1C2", "#264B6C", "#BD694E", "#A592AE"]
 GAP_COLORS = [AMBER, TEAL]
 PCT = mt.PercentFormatter(1, decimals=0)
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": NAVY,
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "legend.fontsize": 10, "text.color": NAVY,
                      "axes.labelcolor": SLATE, "axes.edgecolor": PALE, "axes.axisbelow": True,
-                     "axes.titlesize": 11, "axes.titleweight": "bold", "axes.spines.top": False,
+                     "axes.titlesize": 12, "axes.titleweight": "bold", "axes.spines.top": False,
                      "axes.spines.right": False, "axes.spines.left": False, "axes.spines.bottom": False,
                      "xtick.color": SLATE, "ytick.color": SLATE, "xtick.major.size": 0,
-                     "ytick.major.size": 0, "grid.color": PALE, "grid.linewidth": .8,
+                     "ytick.major.size": 0, "grid.color": PALE, "grid.linewidth": .85,
                      "legend.frameon": False, "legend.labelcolor": SLATE, "figure.facecolor": "white"})
 
 
@@ -38,7 +38,7 @@ def hbar(ax, series, label, fmt=None, color=TEAL):
     ax.grid(axis="x")
     ax.margins(x=.20)
     if fmt:
-        ax.bar_label(bars, labels=[fmt(x) for x in shown], padding=5, color=SLATE, fontsize=9)
+        ax.bar_label(bars, labels=[fmt(x) for x in shown], padding=5, color=NAVY, fontsize=10.5)
 
 
 def stacked(ax, frame, ylabel=None):
@@ -56,7 +56,7 @@ def stacked(ax, frame, ylabel=None):
     handles, labels = ax.get_legend_handles_labels()
     shown = [(h, label) for h, label in zip(handles, labels) if frame[label].sum() > 0]
     if shown:
-        ax.legend(*zip(*shown), loc="lower center", bbox_to_anchor=(.5, 1.01), ncol=min(6, len(shown)))
+        ax.legend(*zip(*shown), loc="lower left", bbox_to_anchor=(0, 1.01), ncol=min(6, len(shown)))
 
 
 def pivot(data, idx, values="share"):
@@ -64,7 +64,7 @@ def pivot(data, idx, values="share"):
 
 
 def pct(x):
-    return f"{x:.1%}"
+    return f"{x:.2%}" if 0 < x < .001 else f"{x:.1%}"
 
 
 def compact(x):
@@ -78,7 +78,9 @@ def compact(x):
 
 
 def save(fig, path, name):
-    fig.savefig(path / f"{name}.png", dpi=172, facecolor="white", pad_inches=.10)
+    if int(name[:2]) in {4, 5, 9, 13, 15, 16, 18, 23}:
+        fig.set_size_inches(13.25, 4.4)
+    fig.savefig(path / f"{name}.png", dpi=185, facecolor="white", pad_inches=.10)
     plt.close(fig)
 
 
@@ -114,7 +116,12 @@ def chart_market(m, t, q, path):
     y = np.arange(len(top))
     ax.hlines(y, top.app_share, top.floor_share, color="#CCD9E9", lw=2.3)
     ax.scatter(top.app_share, y, color=BLUE, s=65, label="Share of apps", zorder=4)
-    ax.scatter(top.floor_share, y, color=TEAL, s=65, label="Share of install floors", zorder=4)
+    ax.scatter(top.floor_share, y, color=AMBER, s=74, marker="D", label="Share of install floors", zorder=4)
+    for label, row in top.iloc[[-1]].iterrows():
+        ax.annotate(pct(row.floor_share), (row.floor_share, top.index.get_loc(label)),
+                    xytext=(9, -3), textcoords="offset points", color=NAVY, fontsize=10)
+    ax.margins(x=.11)
+    ax.xaxis.set_major_locator(mt.MaxNLocator(nbins=5, steps=[1, 2, 5, 10]))
     ax.set_yticks(y, top.index)
     ax.xaxis.set_major_formatter(PCT)
     ax.legend(loc="lower right")
@@ -244,7 +251,8 @@ def chart_monetization(t, q, path):
                   color=colors, alpha=.75, linewidth=0)
     ax[0].axvline(0, lw=1, color="#9AAAC0")
     if q["ad"]["weighted_gap"] is not None:
-        ax[0].axvline(q["ad"]["weighted_gap"], lw=1.7, ls="--", color=BLUE, label="Weighted mean gap")
+        ax[0].axvline(q["ad"]["weighted_gap"], lw=1.7, ls="--", color=BLUE,
+                      label=f"{q['ad']['weighted_gap']:+.3f} stars, weighted gap")
         ax[0].legend(loc="upper left")
     ax[0].set(xlabel="Ads minus no ads (mean stars)", ylabel="Eligible strata, ranked",
               title="Within genre and grouped install band")
@@ -258,7 +266,7 @@ def chart_monetization(t, q, path):
     fig, ax = figure()
     frame = (t["mode_band"].pivot(index="mode", columns="band", values="share")
              .reindex(index=t["mode"].index, columns=BANDS).fillna(0))
-    colors = ["#DCE6F2", "#BED0E6", "#80A5CE", "#3763A4", "#125E5A"]
+    colors = ["#E4ECE9", "#C3D9D4", "#77ABA5", "#407F78", "#164840"]
     left = np.zeros(len(frame))
     for name, color in zip(BANDS, colors):
         ax.barh(frame.index, frame[name], left=left, height=.65, color=color, label=name)
@@ -362,17 +370,17 @@ def chart_portfolio(m, t, portfolio, path):
 def chart_opportunity(t, q, path):
     o = t["opportunities"]
     fig, ax = figure()
-    for col, table, legend in [(PALE, o.loc[~o.priority], "Other genres"),
-                               (BLUE, o.loc[o.priority & ~o.robust_shortlist], "Developer screen only"),
-                               (TEAL, o.loc[o.robust_shortlist], "Both screens")]:
+    for marker, col, table, legend in [("o", PALE, o.loc[~o.priority], "Other genres"),
+                                       ("s", BLUE, o.loc[o.priority & ~o.robust_shortlist], "Developer screen only"),
+                                       ("D", TEAL, o.loc[o.robust_shortlist], "Both screens")]:
         if len(table):
-            ax.scatter(table.reach_100k, table.dev_cr4, color=col, edgecolors="#64819D", linewidth=.5,
+            ax.scatter(table.reach_100k, table.dev_cr4, color=col, marker=marker, edgecolors=SLATE, linewidth=.6,
                        s=23 + np.sqrt(table.apps) * 2.1, label=legend, alpha=.88, zorder=4)
     ax.axvline(q["opportunity_x"], ls="--", color="#97ADBF")
     ax.axhline(q["opportunity_y"], ls="--", color="#97ADBF")
     for index, (name, row) in enumerate(o.head(4).iterrows()):
-        ax.annotate(name, (row.reach_100k, row.dev_cr4), xytext=(3, 8 if index != 1 else -12),
-                    textcoords="offset points", fontsize=9, color=NAVY)
+        ax.annotate(name, (row.reach_100k, row.dev_cr4), xytext=(8, -13 if index == 0 else 7),
+                    textcoords="offset points", fontsize=10, color=NAVY)
     ax.set(xlabel="100K+ share of recent, observed launches", ylabel="Top 4 developers’ share of genre install floors",
            xlim=(0, min(1.03, max(.55, o.reach_100k.max() + .10))), ylim=(0, 1.02))
     ax.xaxis.set_major_formatter(PCT)

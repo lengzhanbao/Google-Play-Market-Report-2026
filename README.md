@@ -4,7 +4,9 @@
 
 基于 Fliar Research 的 Google Play 公开样本，分析应用供给、安装档位、头部集中度、商业化、用户评价和开发商组合。样本由 Google Play 美国店面采集，包含 **100,013** 款至少进入 1,000 安装档位的应用、**19** 个原始字段和 **48** 个商店品类。快照为 **2026 年 6 月**。
 
-[阅读完整 PDF（31 页）](report/2026移动应用市场分析报告.pdf) · [数据来源与下载](data/data_source.md) · [指标字典](data/data_dictionary.md) · [分析代码](analysis/) · [SQL 查询](sql/) · [汇总结果](results/)
+[阅读完整 PDF（32 页）](report/2026移动应用市场分析报告.pdf) · [数据来源与下载](data/data_source.md) · [指标字典](data/data_dictionary.md) · [分析代码](analysis/) · [SQL 查询](sql/) · [汇总结果](results/)
+
+[![市场洞察报告封面](report/cover.png)](report/2026移动应用市场分析报告.pdf)
 
 ## 核心发现
 
@@ -24,7 +26,7 @@
 
 ## 复现
 
-建议使用 Python 3.11 或更高版本。Windows 默认使用本机已安装的黑体。其他系统可通过 `--font` 传入带简体字形、可嵌入的 TrueType 文件，例如 Noto Sans SC 的 TrueType 版本。
+建议使用 Python 3.11 或更高版本。Windows 优先使用本机已安装的微软雅黑，黑体可作为后备字体。其他系统可通过 `--font` 传入带简体字形、可嵌入的 TrueType 文件，例如 Noto Sans SC 的 TrueType 版本。
 
 1. 从[数据源](data/data_source.md)下载 CSV，放在 `data/google_play_apps_2026_sample.csv` 或用 `--input` 指定路径。
 2. 安装依赖，生成汇总 CSV、24 张 PNG 和 PDF。

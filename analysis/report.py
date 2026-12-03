@@ -4,32 +4,31 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from reportlab.lib.colors import HexColor, white
+from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
-NAVY = "#10243B"
-INK = "#20364B"
-MUTED = "#526B81"
-TEAL = "#078476"
-MINT = "#AEF0D8"
-LINE = "#DCE6EB"
-ICE = "#F1F7F7"
-BLUE_LIGHT = "#DCE9F3"
-PAPER = "#FCFDFE"
-W, H = 960, 600
+NAVY, INK, MUTED = "#172D30", "#253B3D", "#506363"
+ACCENT, TEAL, SAND = "#A64C30", "#23746C", "#F1E6DA"
+PAPER, LINE, WHITE = "#F9F7F2", "#D9DEDA", "#FFFFFF"
+W, H, MARGIN = 1000, 640, 51
+CONTENT = W - 2 * MARGIN
 TITLE = "全球移动应用市场洞察与商业化策略分析报告"
 SECTIONS = [
-    ("执行摘要", "EXECUTIVE SUMMARY"),
-    ("数据来源与质量", "DATA & MEASUREMENT"),
-    ("市场全景", "MARKET LANDSCAPE"),
-    ("竞争与集中度", "COMPETITIVE STRUCTURE"),
-    ("商业化与市场表现", "MONETIZATION"),
-    ("开发商与产品组合", "PUBLISHER PORTFOLIOS"),
-    ("市场机会与产品策略", "PRODUCT STRATEGY"),
+    ("执行摘要", "EXECUTIVE SUMMARY", "市场、变现与运营的核心发现", 3),
+    ("数据来源与质量", "DATA & MEASUREMENT", "样本范围、指标准则与缺失影响", 5),
+    ("市场全景", "MARKET LANDSCAPE", "供给、安装档位、评分与维护", 8),
+    ("竞争与集中度", "COMPETITIVE STRUCTURE", "头部产品、发行主体与发布队列", 13),
+    ("商业化与市场表现", "MONETIZATION", "广告、内购、付费标价与评分", 18),
+    ("开发商与产品组合", "PUBLISHER PORTFOLIOS", "组合广度、单品依赖与 12 个案例", 24),
+    ("市场机会与产品策略", "PRODUCT STRATEGY", "候选品类、策略和后续验证", 29),
 ]
+PAGES = 32
+WIDE_FIGURES = {4, 5, 9, 13, 15, 16, 18, 23}
+SOURCE_URL = "https://huggingface.co/datasets/fliarbi/google-play-apps-2026#method"
+REPO_URL = "https://github.com/lengzhanbao/Google-Play-Market-Report-2026"
 
 
 def font_path(selected):
@@ -39,9 +38,9 @@ def font_path(selected):
         if path.is_file():
             return path
         raise FileNotFoundError(path)
-    candidates = [Path(os.getenv("WINDIR", r"C:\Windows")) / "Fonts/simhei.ttf",
-                  Path("/usr/share/fonts/truetype/arphic/uming.ttc")]
-    for path in candidates:
+    win_fonts = Path(os.getenv("WINDIR", r"C:\Windows")) / "Fonts"
+    for path in [win_fonts / "msyh.ttc", win_fonts / "simhei.ttf",
+                 Path("/usr/share/fonts/truetype/arphic/uming.ttc")]:
         if path.is_file():
             return path
     raise FileNotFoundError("Pass --font or set REPORT_CJK_FONT to an embeddable Simplified Chinese TrueType font.")
@@ -82,10 +81,11 @@ class Report:
         self.c.setLineWidth(width)
         self.c.line(x, H-y, x2, H-y2)
 
-    def text(self, s, x, y, size=13, color=INK, font="CJK"):
+    def text(self, s, x, y, size=13, color=INK, font="CJK", align="left"):
         self.c.setFillColor(HexColor(color))
         self.c.setFont(font, size)
-        self.c.drawString(x, H-y, str(s))
+        draw = self.c.drawRightString if align == "right" else self.c.drawString
+        draw(x, H-y, str(s))
 
     def wrap(self, s, width, size):
         tokens = re.findall(r"[a-zA-Z0-9$≤≥+%.,–/_-]+|[^\n]|\n", str(s))
@@ -107,7 +107,7 @@ class Report:
             lines.append(line.strip())
         return lines
 
-    def para(self, s, x, y, width, size=13, leading=21, color=INK, bottom=None):
+    def para(self, s, x, y, width, size=13, leading=20, color=INK, bottom=None):
         for text in self.wrap(s, width, size):
             if bottom is not None and y > bottom:
                 raise ValueError(f"Text overflow on page {self.page}: {s}")
@@ -115,109 +115,192 @@ class Report:
             y += leading
         return y
 
+    def link(self, target, x, top, right, bottom, external=False):
+        bounds = (x, H-bottom, right, H-top)
+        if external:
+            self.c.linkURL(target, bounds, relative=0, thickness=0)
+        else:
+            self.c.linkAbsolute("", target, Rect=bounds, thickness=0)
+
+    def footer(self):
+        self.line(MARGIN, 599, W-MARGIN, 599)
+        self.text(f"Fliar Research  /  Google Play 美国店面  /  {self.q['as_of'][:7]}", MARGIN, 621, 10, MUTED)
+        if self.page > 2:
+            self.text("返回目录", 820, 621, 10, ACCENT)
+            self.link("contents", 816, 605, 875, 628)
+        self.text(f"{self.page:02d}  /  {PAGES}", W-MARGIN, 621, 11, NAVY, "Helvetica-Bold", "right")
+
     def standard(self, chapter, title, sub):
         self.page += 1
         self.rect(0, 0, W, H, PAPER)
-        self.rect(0, 0, W, 7, NAVY)
-        name, english = SECTIONS[chapter-1]
+        self.rect(MARGIN, 29, 23, 2, ACCENT)
+        name, english, _, first = SECTIONS[chapter-1]
         if self.section != chapter:
+            assert self.page == first, (name, self.page)
             anchor = f"chapter-{chapter}"
             self.c.bookmarkPage(anchor)
             self.c.addOutlineEntry(name, anchor)
             self.section = chapter
-        self.text(f"{chapter:02}  /  {english}", 48, 37, 10, TEAL, "Helvetica-Bold")
-        self.text(name, 783, 37, 11, MUTED)
-        heading_size = 30
-        if pdfmetrics.stringWidth(title, "CJK", heading_size) > 861:
-            heading_size = 26
-        self.text(title, 48, 82, heading_size, NAVY)
-        self.para(sub, 49, 111, 860, 11, 15, MUTED, 142)
-        self.line(48, 137, 912, 137)
-        self.line(48, 551, 912, 551)
-        self.text(f"数据来源  Fliar Research · Google Play 美国店面 · {self.q['as_of'][:7]}", 48, 574, 9, MUTED)
-        self.text(f"{self.page:02d} / 31", 868, 574, 10, TEAL, "Helvetica-Bold")
+        self.text(f"{chapter:02} / {english}", MARGIN, 48, 10.5, ACCENT, "Helvetica-Bold")
+        self.text(name, W-MARGIN, 48, 11, MUTED, align="right")
+        heading_size = 33
+        while pdfmetrics.stringWidth(title, "CJK", heading_size) > CONTENT:
+            heading_size -= 1
+        self.text(title, MARGIN, 99, heading_size, NAVY)
+        self.para(sub, MARGIN, 127, CONTENT, 12, 15, MUTED, 144)
+        self.line(MARGIN, 145, W-MARGIN, 145)
+        self.footer()
 
-    def takeaways(self, blocks, x, y, width, row=89):
-        for label, body in blocks:
-            self.text(label, x, y, 15, TEAL)
-            self.para(body, x, y+24, width, 12, 19, INK, y+row-7)
-            y += row
+    def image(self, name, x, y, width, height):
+        self.rect(x, y, width, height, WHITE)
+        image = ImageReader(str(self.figures / f"{name}.png"))
+        iw, ih = image.getSize()
+        scale = min((width-18)/iw, (height-14)/ih)
+        w, h = iw*scale, ih*scale
+        self.c.drawImage(image, x+(width-w)/2, H-y-(height+h)/2, width=w, height=h, mask="auto")
 
     def graphic(self, chapter, title, sub, figure, blocks, foot):
         self.standard(chapter, title, sub)
-        self.rect(48, 158, 615, 315, "#FFFFFF")
-        image = ImageReader(str(self.figures / f"{figure}.png"))
-        iw, ih = image.getSize()
-        size = min(608/iw, 304/ih)
-        w, h = iw*size, ih*size
-        self.c.drawImage(image, 48 + (615-w)/2, H-158-(315+h)/2, width=w, height=h, mask="auto")
-        self.rect(685, 158, 227, 315, ICE)
-        self.rect(685, 158, 227, 3, TEAL)
-        self.takeaways(blocks, 701, 187, 192, 89)
-        self.para(foot, 49, 503, 855, 10.5, 15, MUTED, 537)
+        figure_id = int(figure[:2])
+        wide = figure_id in WIDE_FIGURES
+        self.text(f"图 {figure_id:02d}", MARGIN, 167, 10.5, ACCENT)
+        if wide:
+            self.image(figure, MARGIN, 178, CONTENT, 277)
+            col = (CONTENT-44)/3
+            for index, (label, body) in enumerate(blocks):
+                x = MARGIN + index*(col+22)
+                self.line(x, 471, x+col, 471, ACCENT if index == 0 else LINE, 1.3)
+                self.text(label, x, 493, 13.5, NAVY)
+                self.para(body, x, 512, col-8, 11.3, 15, INK, 556)
+            note_y = 575
+        else:
+            w = 610
+            self.image(figure, MARGIN, 179, w, 344)
+            x = MARGIN+w+23
+            for index, (label, body) in enumerate(blocks):
+                y = 196+index*110
+                if index == 0:
+                    self.rect(x, y-17, CONTENT-w-23, 90, SAND)
+                    self.rect(x, y-17, 2, 90, ACCENT)
+                else:
+                    self.line(x, y-15, W-MARGIN, y-15)
+                self.text(label, x+13, y+6, 14, ACCENT if index == 0 else NAVY)
+                self.para(body, x+13, y+30, CONTENT-w-52, 11.7, 17, INK, y+83)
+            note_y = 553
+        self.para(foot, MARGIN, note_y, CONTENT, 10.5, 13, MUTED, 591)
         self.asset_checks.append(figure)
         self.c.showPage()
 
-    def grid(self, chapter, title, sub, blocks, foot):
+    def grid(self, chapter, title, sub, blocks, foot, kpis=None):
         self.standard(chapter, title, sub)
-        for i, (number, heading, body) in enumerate(blocks):
-            x, y = 48 + (i % 2)*442, 158 + (i // 2)*154
-            self.rect(x, y, 422, 138, ICE)
-            self.rect(x, y, 422, 2, TEAL)
-            self.text(number, x+17, y+28, 12, TEAL, "Helvetica-Bold")
-            self.text(heading, x+17, y+55, 19, NAVY)
-            self.para(body, x+17, y+79, 384, 12.5, 19, INK, y+129)
-        self.para(foot, 49, 500, 855, 10.5, 15, MUTED, 537)
+        col = (CONTENT-24)/2
+        for index, (number, heading, body) in enumerate(blocks):
+            x, y = MARGIN+(index%2)*(col+24), 168+(index//2)*182
+            self.rect(x, y, col, 161, WHITE)
+            self.line(x, y, x+col, y, ACCENT if index == 0 else LINE, 1.5)
+            self.text(number, x+18, y+26, 10, ACCENT, "Helvetica-Bold")
+            if kpis:
+                value = kpis[index]
+                self.text(value, x+17, y+76, 41, NAVY, "Helvetica-Bold")
+                self.text(heading, x+18+pdfmetrics.stringWidth(value, "Helvetica-Bold", 41)+13,
+                          y+74, 13, MUTED)
+                paragraph_y = y+105
+            else:
+                self.text(heading, x+18, y+62, 21, NAVY)
+                paragraph_y = y+90
+            self.para(body, x+18, paragraph_y, col-38, 13, 19, INK, y+151)
+        self.para(foot, MARGIN, 546, CONTENT, 11, 15, MUTED, 586)
         self.c.showPage()
 
-    def table(self, chapter, title, sub, headers, rows, widths, foot):
+    def table(self, chapter, title, sub, headers, rows, widths, foot, sources=False):
         self.standard(chapter, title, sub)
-        self.rect(48, 153, 864, 30, NAVY)
-        x = 48
-        for value, width in zip(headers, widths):
-            self.text(value, x+9, 173, 11, "#FFFFFF")
+        widths = [width*CONTENT/sum(widths) for width in widths]
+        numeric = [all(re.fullmatch(r"[\d,.%]+|—", str(row[i])) for row in rows) for i in range(len(headers))]
+        self.rect(MARGIN, 167, CONTENT, 33, NAVY)
+        x = MARGIN
+        for value, width, is_num in zip(headers, widths, numeric):
+            self.text(value, x+width-12 if is_num else x+12, 189, 11, WHITE, align="right" if is_num else "left")
             x += width
-        y = 185
-        row_height = min(40, 304/len(rows))
+        y = 200
+        row_height = min(45, 324/len(rows))
         for i, row in enumerate(rows):
             if i % 2 == 0:
-                self.rect(48, y, 864, row_height, ICE)
-            x = 48
-            for value, width in zip(row, widths):
-                self.para(value, x+9, y+15, width-17, 9.9, 12.5, INK, y+row_height-2)
+                self.rect(MARGIN, y, CONTENT, row_height, WHITE)
+            x = MARGIN
+            for value, width, is_num in zip(row, widths, numeric):
+                if is_num:
+                    self.text(value, x+width-12, y+18, 11, INK, align="right")
+                else:
+                    self.para(value, x+12, y+18, width-23, 10.6, 13, INK, y+row_height-2)
                 x += width
-            self.line(48, y+row_height, 912, y+row_height, LINE, .6)
+            self.line(MARGIN, y+row_height, W-MARGIN, y+row_height, LINE, .55)
             y += row_height
-        self.para(foot, 49, 510, 864, 10.5, 15, MUTED, 538)
+        self.para(foot, MARGIN, 547, CONTENT, 10.8, 15, MUTED, 570)
+        if sources:
+            self.text("发布方数据卡", MARGIN, 579, 11, ACCENT)
+            self.link(SOURCE_URL, MARGIN, 565, 126, 587, external=True)
+            self.text("GitHub 复现项目", 150, 579, 11, ACCENT)
+            self.link(REPO_URL, 149, 565, 252, 587, external=True)
         self.c.showPage()
 
     def cover(self, bands):
         self.page = 1
-        self.rect(0, 0, W, H, NAVY)
-        self.rect(0, 0, 12, H, TEAL)
-        self.rect(552, 0, 408, H, "#18364D")
-        self.text("MARKET INTELLIGENCE", 54, 61, 14, MINT, "Helvetica-Bold")
-        self.line(54, 80, 501, 80, "#48677A")
-        self.text(f"{self.q['snapshot_year']}年", 53, 151, 42, MINT)
-        self.text("全球移动应用市场洞察", 53, 213, 36, "#FFFFFF")
-        self.text("与商业化策略分析报告", 53, 263, 36, "#FFFFFF")
-        self.text(f"Global Mobile App Market Intelligence Report {self.q['snapshot_year']}", 55, 310, 15,
-                  BLUE_LIGHT, "Helvetica")
-        self.para("Google Play 公开样本 · 美国店面 · 安装档位 1,000 起", 55, 348, 440, 13, 18, BLUE_LIGHT)
-        self.text(f"数据快照  {self.q['as_of'][:7]}", 55, 468, 15, "#FFFFFF")
-        self.text("商业数据分析作品集", 55, 541, 12, BLUE_LIGHT)
-        self.text("INSTALL-BAND DISTRIBUTION", 597, 105, 11, MINT, "Helvetica-Bold")
-        self.text(n(self.q["rows_raw"]), 589, 164, 59, "#FFFFFF", "Helvetica-Bold")
-        self.text("原始应用记录", 597, 193, 14, BLUE_LIGHT)
-        axes = np.arange(len(bands))
-        bar_width = min(15, 295/max(1, len(bands)))
-        for idx, row in enumerate(bands.itertuples()):
-            bar_height = 140 * row.apps / bands.apps.max()
-            self.rect(595+axes[idx]*bar_width*1.2, 412-bar_height, bar_width*.74, bar_height, MINT if idx < 3 else "#6AA6A7")
-        self.line(595, 412, 902, 412, "#608096")
-        self.text("1K+", 595, 432, 10, BLUE_LIGHT, "Helvetica-Bold")
-        self.text("Install floor, ascending", 763, 432, 10, BLUE_LIGHT, "Helvetica")
-        self.text(f"{self.q['columns_raw']} 个原始字段  /  {self.q['by_genre_count']} 个商店品类", 595, 494, 13, "#FFFFFF")
+        self.rect(0, 0, W, H, PAPER)
+        self.rect(571, 0, W-571, H, NAVY)
+        self.rect(MARGIN, 52, 40, 3, ACCENT)
+        self.text("MARKET INTELLIGENCE", MARGIN, 80, 12, ACCENT, "Helvetica-Bold")
+        self.text(self.q["snapshot_year"], MARGIN-4, 185, 96, NAVY, "Times-Roman")
+        self.text("全球移动应用市场洞察", MARGIN-2, 252, 43, NAVY)
+        self.text("与商业化策略分析报告", MARGIN-2, 307, 43, NAVY)
+        self.text("Global Mobile App Market Intelligence Report", MARGIN, 351, 17, MUTED, "Helvetica")
+        self.para("Google Play 公开样本  /  美国店面  /  安装档位 1,000 起", MARGIN, 391, 482, 13, 17, INK)
+        self.line(MARGIN, 482, 526, 482)
+        self.text("个人商业分析作品", MARGIN, 510, 13, NAVY)
+        self.text("lengzhanbao", MARGIN, 540, 16, INK, "Helvetica-Bold")
+        self.text("阅读目录", MARGIN, 600, 12, ACCENT)
+        self.link("contents", MARGIN-3, 580, 135, 609)
+
+        x, right, baseline = 622, 951, 451
+        tint, soft = "#E7B395", "#BDD2CB"
+        self.text("GOOGLE PLAY  /  SNAPSHOT", x, 80, 11, tint, "Helvetica-Bold")
+        self.text(n(self.q["rows_raw"]), x-3, 155, 64, WHITE, "Helvetica-Bold")
+        self.text("原始应用记录", x, 185, 15, soft)
+        self.text("各安装档位的应用数占比", x, 239, 14, WHITE)
+        ymax = max(.4, np.ceil(bands.app_share.max()*10)/10)
+        for share in np.arange(0, ymax+.01, .1):
+            y = baseline-174*share/ymax
+            self.line(x+30, y, right, y, "#406360", .65)
+            self.text(f"{share:.0%}", x+21, y+3, 8.5, soft, "Helvetica", "right")
+        stride = (right-x-38)/len(bands)
+        for index, record in enumerate(bands.itertuples()):
+            bar = 174*record.app_share/ymax
+            color = tint if record.install_floor < 10000 else "#65A195"
+            self.rect(x+34+index*stride, baseline-bar, stride*.68, max(.4, bar), color)
+        self.text("1K+", x+31, 471, 9, soft, "Helvetica")
+        self.text(bands.iloc[-1].installs, right, 471, 9, soft, "Helvetica", "right")
+        self.line(x, 520, right, 520, "#406360")
+        self.text(f"{self.q['by_genre_count']} 个品类  /  {self.q['columns_raw']} 个原始字段", x, 552, 13, WHITE)
+        self.text(f"数据快照  {self.q['as_of'][:7]}", x, 599, 12, soft)
+        self.c.showPage()
+
+    def contents(self):
+        self.page += 1
+        self.c.bookmarkPage("contents")
+        self.c.addOutlineEntry("目录", "contents")
+        self.rect(0, 0, W, H, PAPER)
+        self.text("CONTENTS", MARGIN, 52, 11, ACCENT, "Helvetica-Bold")
+        self.text("目录", MARGIN, 105, 45, NAVY)
+        self.footer()
+        self.line(MARGIN, 136, W-MARGIN, 136, NAVY, 1)
+        for index, (name, english, description, page) in enumerate(SECTIONS, 1):
+            y = 139+(index-1)*63
+            self.text(f"{index:02d}", MARGIN, y+35, 15, ACCENT, "Helvetica-Bold")
+            self.text(name, 104, y+28, 17, NAVY)
+            self.text(english, 104, y+47, 9, MUTED, "Helvetica-Bold")
+            self.text(description, 449, y+35, 13, INK)
+            self.text(f"{page:02d}", W-MARGIN, y+35, 16, NAVY, "Helvetica-Bold", "right")
+            self.line(MARGIN, y+62, W-MARGIN, y+62)
+            self.link(f"chapter-{index}", MARGIN, y, W-MARGIN, y+61)
         self.c.showPage()
 
 
@@ -233,16 +316,18 @@ def overview(r, t, q):
     finalist = opp.loc[opp.robust_shortlist].index.tolist()
     shortlisted = "、".join(finalist[:3]) or "本期暂无同时满足两种筛选口径的品类"
     r.cover(t["install_bands"])
+    r.contents()
     r.grid(1, "样本的应用供给与规模落在不同位置", "四个数字概括本次快照，可直接定位到后续专题。", [
-        ("SUPPLY", f"{n(q['eligible_apps'])} 款应用覆盖 {q['by_genre_count']} 个品类",
+        ("SUPPLY", "有效应用",
          f"{supply} 以 {n(g.loc[supply,'apps'])} 款居供给首位，占应用 {p(g.loc[supply,'app_share'])}，占安装下界 {p(g.loc[supply,'floor_share'])}。"),
-        ("SCALE", f"头部约 1% 占 {p(q['top1pct_share'])} 的安装下界",
+        ("SCALE", "头部约 1% 的安装下界份额",
          f"按安装档位下限排序，前 {n(q['top1pct_apps'])} 款贡献上述份额。观察到的应用安装下界合计 {q['install_sum']/1e8:,.1f} 亿。"),
-        ("MONETIZATION", f"免费混合变现应用占 {p(mix.app_share)}",
+        ("MONETIZATION", "免费混合变现占全样本",
          f"免费、含广告且提供内购的 {n(mix.apps)} 款应用中，{p(mix.reach_1m)} 达到百万安装档位。"),
-        ("OPERATIONS", f"{p(rated/q['rows_clean'])} 的应用可见评分",
+        ("OPERATIONS", "可见评分覆盖率",
          f"可见评分 {n(rated)} 条，评分中位数 {f(q['score_median'])} 星。评估对标产品时，应同时看评分覆盖、安装档位和维护状态。"),
-    ], "口径为美国店面公开样本。安装档位下界衡量观察规模。各品类与配置的规模可能受样本覆盖及超级应用影响。")
+    ], "口径为美国店面公开样本。安装档位下界衡量观察规模。各品类与配置的规模可能受样本覆盖及超级应用影响。",
+        kpis=[n(q['eligible_apps']), p(q['top1pct_share']), p(mix.app_share), p(rated/q['rows_clean'])])
     r.grid(1, "先选对标品类，再验证变现与维护假设", "面向产品、运营和商业化团队的研究顺序。", [
         ("CATEGORY", "检查榜首应用的影响",
          f"{lead} 当前安装下界占比最高。每品类剔除单一最大应用后，{lead_trimmed} 位居首位；进入评估应并列查看两套排名。"),
@@ -478,7 +563,7 @@ def portfolio_strategy(r, t, q):
             ("发行主体识别", "名称及域名规则依赖公开店面元数据。", "对关键选中开发商手工核验发行主体与品牌。"),
             ("快照更新", "发布方文档将月度更新列入 Radar API；免费样本更新频率尚未确认。", "获得新版后核验采集日期、哈希、样本机制及共同应用，再做跨期比较。"),
             ("复现链路", "源文件、分析代码、SQL、图表和汇总结果具有对应关系。", "重跑 run.py 并核验新的 audit.json、候选品类和正文。"),
-        ], [141, 363, 360], "首期数据归属 Fliar Research，Google Play Apps 2026，CC BY-NC 4.0。GitHub 中的 data/data_source.md 提供原始发布链接与哈希。")
+        ], [141, 363, 360], "首期数据归属 Fliar Research，Google Play Apps 2026，CC BY-NC 4.0。GitHub 提供发布链接与哈希。", sources=True)
 
 
 def write_report(tables, qa, out, font):
@@ -489,7 +574,7 @@ def write_report(tables, qa, out, font):
     overview(report, tables, qa)
     competition_monetization(report, tables, qa)
     portfolio_strategy(report, tables, qa)
-    assert report.page == 31, report.page
+    assert report.page == PAGES, report.page
     assert len(set(report.asset_checks)) == len(report.asset_checks) == 24
     report.c.save()
     return filename
