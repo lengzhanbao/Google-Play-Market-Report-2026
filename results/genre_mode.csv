@@ -1,0 +1,237 @@
+genre,mode,apps,share
+Action,Ads + IAP,427,0.4145631068
+Action,Ads only,438,0.4252427184
+Action,Free basic,86,0.08349514563
+Action,IAP only,60,0.05825242718
+Action,Paid download,19,0.01844660194
+Adventure,Ads + IAP,205,0.2458033573
+Adventure,Ads only,354,0.4244604317
+Adventure,Free basic,63,0.07553956835
+Adventure,IAP only,158,0.1894484412
+Adventure,Paid download,54,0.06474820144
+Arcade,Ads + IAP,321,0.3309278351
+Arcade,Ads only,438,0.4515463918
+Arcade,Free basic,131,0.1350515464
+Arcade,IAP only,60,0.0618556701
+Arcade,Paid download,20,0.0206185567
+Art & Design,Ads + IAP,137,0.2260726073
+Art & Design,Ads only,271,0.4471947195
+Art & Design,Free basic,96,0.1584158416
+Art & Design,IAP only,93,0.1534653465
+Art & Design,Paid download,9,0.01485148515
+Auto & Vehicles,Ads + IAP,58,0.05052264808
+Auto & Vehicles,Ads only,143,0.1245644599
+Auto & Vehicles,Free basic,902,0.7857142857
+Auto & Vehicles,IAP only,39,0.03397212544
+Auto & Vehicles,Paid download,6,0.005226480836
+Beauty,Ads + IAP,26,0.09318996416
+Beauty,Ads only,83,0.2974910394
+Beauty,Free basic,146,0.523297491
+Beauty,IAP only,23,0.08243727599
+Beauty,Paid download,1,0.003584229391
+Board,Ads + IAP,198,0.3580470163
+Board,Ads only,234,0.4231464738
+Board,Free basic,72,0.130198915
+Board,IAP only,30,0.05424954792
+Board,Paid download,19,0.03435804702
+Books & Reference,Ads + IAP,274,0.08106508876
+Books & Reference,Ads only,2001,0.5920118343
+Books & Reference,Free basic,933,0.276035503
+Books & Reference,IAP only,131,0.03875739645
+Books & Reference,Paid download,41,0.01213017751
+Business,Ads + IAP,60,0.01001836701
+Business,Ads only,350,0.0584404742
+Business,Free basic,5413,0.9038236767
+Business,IAP only,154,0.02571380865
+Business,Paid download,12,0.002003673401
+Card,Ads + IAP,213,0.4364754098
+Card,Ads only,162,0.3319672131
+Card,Free basic,46,0.09426229508
+Card,IAP only,52,0.106557377
+Card,Paid download,15,0.03073770492
+Casino,Ads + IAP,72,0.2727272727
+Casino,Ads only,96,0.3636363636
+Casino,Free basic,70,0.2651515152
+Casino,IAP only,23,0.08712121212
+Casino,Paid download,3,0.01136363636
+Casual,Ads + IAP,717,0.2831753555
+Casual,Ads only,1370,0.5410742496
+Casual,Free basic,323,0.1275671406
+Casual,IAP only,106,0.04186413902
+Casual,Paid download,16,0.006319115324
+Comics,Ads + IAP,14,0.1891891892
+Comics,Ads only,24,0.3243243243
+Comics,Free basic,17,0.2297297297
+Comics,IAP only,8,0.1081081081
+Comics,Paid download,11,0.1486486486
+Communication,Ads + IAP,89,0.04172526957
+Communication,Ads only,398,0.1865916549
+Communication,Free basic,1558,0.7304266292
+Communication,IAP only,79,0.03703703704
+Communication,Paid download,9,0.004219409283
+Dating,Ads + IAP,75,0.264084507
+Dating,Ads only,56,0.1971830986
+Dating,Free basic,47,0.1654929577
+Dating,IAP only,106,0.3732394366
+Education,Ads + IAP,945,0.09053458517
+Education,Ads only,2687,0.257424794
+Education,Free basic,6005,0.575301782
+Education,IAP only,693,0.06639202912
+Education,Paid download,108,0.01034680973
+Educational,Ads + IAP,267,0.3379746835
+Educational,Ads only,200,0.253164557
+Educational,Free basic,172,0.217721519
+Educational,IAP only,120,0.1518987342
+Educational,Paid download,31,0.03924050633
+Entertainment,Ads + IAP,539,0.1055620838
+Entertainment,Ads only,2450,0.4798276537
+Entertainment,Free basic,1765,0.3456717587
+Entertainment,IAP only,333,0.0652173913
+Entertainment,Paid download,19,0.003721112417
+Events,Ads + IAP,9,0.01956521739
+Events,Ads only,95,0.2065217391
+Events,Free basic,348,0.7565217391
+Events,IAP only,8,0.01739130435
+Finance,Ads + IAP,166,0.03496945439
+Finance,Ads only,650,0.1369285865
+Finance,Free basic,3805,0.8015588793
+Finance,IAP only,113,0.02380450811
+Finance,Paid download,13,0.00273857173
+Food & Drink,Ads + IAP,160,0.03842459174
+Food & Drink,Ads only,327,0.07853025937
+Food & Drink,Free basic,3617,0.868635927
+Food & Drink,IAP only,56,0.01344860711
+Food & Drink,Paid download,4,0.0009606147935
+Health & Fitness,Ads + IAP,349,0.09572133845
+Health & Fitness,Ads only,382,0.1047723533
+Health & Fitness,Free basic,2319,0.6360394953
+Health & Fitness,IAP only,582,0.1596269885
+Health & Fitness,Paid download,14,0.003839824465
+House & Home,Ads + IAP,38,0.06031746032
+House & Home,Ads only,72,0.1142857143
+House & Home,Free basic,505,0.8015873016
+House & Home,IAP only,13,0.02063492063
+House & Home,Paid download,2,0.003174603175
+Libraries & Demo,Ads + IAP,14,0.1102362205
+Libraries & Demo,Ads only,43,0.3385826772
+Libraries & Demo,Free basic,66,0.5196850394
+Libraries & Demo,IAP only,4,0.03149606299
+Lifestyle,Ads + IAP,332,0.07994221045
+Lifestyle,Ads only,1129,0.2718516735
+Lifestyle,Free basic,2404,0.5788586564
+Lifestyle,IAP only,266,0.06405008428
+Lifestyle,Paid download,22,0.005297375391
+Maps & Navigation,Ads + IAP,139,0.1018315018
+Maps & Navigation,Ads only,244,0.1787545788
+Maps & Navigation,Free basic,921,0.6747252747
+Maps & Navigation,IAP only,47,0.03443223443
+Maps & Navigation,Paid download,14,0.01025641026
+Medical,Ads + IAP,32,0.02352941176
+Medical,Ads only,139,0.1022058824
+Medical,Free basic,1041,0.7654411765
+Medical,IAP only,132,0.09705882353
+Medical,Paid download,16,0.01176470588
+Music,Ads + IAP,51,0.3566433566
+Music,Ads only,62,0.4335664336
+Music,Free basic,15,0.1048951049
+Music,IAP only,14,0.0979020979
+Music,Paid download,1,0.006993006993
+Music & Audio,Ads + IAP,275,0.05790692777
+Music & Audio,Ads only,3331,0.7014108233
+Music & Audio,Free basic,1004,0.211412929
+Music & Audio,IAP only,101,0.02126763529
+Music & Audio,Paid download,38,0.008001684565
+News & Magazines,Ads + IAP,158,0.1295081967
+News & Magazines,Ads only,612,0.5016393443
+News & Magazines,Free basic,389,0.318852459
+News & Magazines,IAP only,61,0.05
+Parenting,Ads + IAP,41,0.1880733945
+Parenting,Ads only,53,0.2431192661
+Parenting,Free basic,85,0.3899082569
+Parenting,IAP only,36,0.1651376147
+Parenting,Paid download,3,0.01376146789
+Personalization,Ads + IAP,304,0.08100186517
+Personalization,Ads only,2715,0.723421263
+Personalization,Free basic,212,0.05648814282
+Personalization,IAP only,34,0.009059419131
+Personalization,Paid download,488,0.1300293099
+Photography,Ads + IAP,227,0.1748844376
+Photography,Ads only,826,0.6363636364
+Photography,Free basic,146,0.1124807396
+Photography,IAP only,78,0.06009244992
+Photography,Paid download,21,0.01617873652
+Productivity,Ads + IAP,432,0.09152542373
+Productivity,Ads only,854,0.1809322034
+Productivity,Free basic,3036,0.643220339
+Productivity,IAP only,359,0.07605932203
+Productivity,Paid download,39,0.008262711864
+Puzzle,Ads + IAP,937,0.401973402
+Puzzle,Ads only,990,0.4247104247
+Puzzle,Free basic,189,0.08108108108
+Puzzle,IAP only,165,0.07078507079
+Puzzle,Paid download,50,0.02145002145
+Racing,Ads + IAP,126,0.2978723404
+Racing,Ads only,249,0.5886524823
+Racing,Free basic,31,0.07328605201
+Racing,IAP only,15,0.03546099291
+Racing,Paid download,2,0.004728132388
+Role Playing,Ads + IAP,336,0.3240115718
+Role Playing,Ads only,315,0.3037608486
+Role Playing,Free basic,101,0.09739633558
+Role Playing,IAP only,166,0.1600771456
+Role Playing,Paid download,119,0.1147540984
+Shopping,Ads + IAP,24,0.006237006237
+Shopping,Ads only,535,0.139033264
+Shopping,Free basic,3264,0.8482328482
+Shopping,IAP only,24,0.006237006237
+Shopping,Paid download,1,0.0002598752599
+Simulation,Ads + IAP,742,0.4464500602
+Simulation,Ads only,746,0.448856799
+Simulation,Free basic,74,0.04452466907
+Simulation,IAP only,53,0.03188929001
+Simulation,Paid download,47,0.02827918171
+Social,Ads + IAP,123,0.08766928011
+Social,Ads only,257,0.1831789024
+Social,Free basic,744,0.5302922309
+Social,IAP only,278,0.1981468282
+Social,Paid download,1,0.0007127583749
+Sports,Ads + IAP,337,0.1443254818
+Sports,Ads only,831,0.355888651
+Sports,Free basic,904,0.3871520343
+Sports,IAP only,252,0.1079229122
+Sports,Paid download,11,0.004710920771
+Strategy,Ads + IAP,213,0.3429951691
+Strategy,Ads only,211,0.3397745572
+Strategy,Free basic,68,0.1095008052
+Strategy,IAP only,86,0.1384863124
+Strategy,Paid download,43,0.0692431562
+Tools,Ads + IAP,1130,0.143510287
+Tools,Ads only,2515,0.3194056388
+Tools,Free basic,3723,0.4728219456
+Tools,IAP only,407,0.05168910338
+Tools,Paid download,99,0.01257302515
+Travel & Local,Ads + IAP,681,0.2064887811
+Travel & Local,Ads only,300,0.09096422074
+Travel & Local,Free basic,2217,0.6722255913
+Travel & Local,IAP only,94,0.0285021225
+Travel & Local,Paid download,6,0.001819284415
+Trivia,Ads + IAP,120,0.3821656051
+Trivia,Ads only,135,0.4299363057
+Trivia,Free basic,45,0.1433121019
+Trivia,IAP only,11,0.03503184713
+Trivia,Paid download,3,0.009554140127
+Video Players & Editors,Ads + IAP,122,0.2210144928
+Video Players & Editors,Ads only,235,0.4257246377
+Video Players & Editors,Free basic,138,0.25
+Video Players & Editors,IAP only,40,0.07246376812
+Video Players & Editors,Paid download,17,0.03079710145
+Weather,Ads + IAP,45,0.1612903226
+Weather,Ads only,103,0.3691756272
+Weather,Free basic,114,0.4086021505
+Weather,IAP only,14,0.05017921147
+Weather,Paid download,3,0.01075268817
+Word,Ads + IAP,183,0.4753246753
+Word,Ads only,160,0.4155844156
+Word,Free basic,20,0.05194805195
+Word,IAP only,16,0.04155844156
+Word,Paid download,6,0.01558441558

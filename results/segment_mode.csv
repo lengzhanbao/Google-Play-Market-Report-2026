@@ -1,0 +1,11 @@
+segment,mode,apps,share
+Games,Ads + IAP,5277,0.3582971211
+Games,Ads only,6285,0.4267381858
+Games,Free basic,1548,0.1051059207
+Games,IAP only,1167,0.07923682781
+Games,Paid download,451,0.0306219446
+Non-games,Ads + IAP,7206,0.08449316996
+Non-games,Ads only,24586,0.2882804714
+Non-games,Free basic,47842,0.5609661722
+Non-games,IAP only,4626,0.05424166032
+Non-games,Paid download,1025,0.01201852612

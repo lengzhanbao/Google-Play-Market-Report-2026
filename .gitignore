@@ -1,0 +1,12 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.cache/
+*.sqlite
+*.sqlite-journal
+.env
+data/*
+!data/data_dictionary.md
+!data/data_source.md
+/results/apps_clean*.csv
+/results/*_work.csv
